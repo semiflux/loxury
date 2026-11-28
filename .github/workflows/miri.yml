@@ -1,0 +1,16 @@
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  miri:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        run: rustup toolchain install nightly --profile minimal --component miri,rust-src
+      - uses: Swatinem/rust-cache@v2
+        run: cargo +nightly miri setup
+        run: cargo +nightly miri test -p vm
+      - run: cargo test -p vm --no-default-features
